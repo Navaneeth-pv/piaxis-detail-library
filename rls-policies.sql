@@ -1,13 +1,9 @@
--- =================================================================
+
 -- PiAxis – Row Level Security Policies
 -- Database: Piaxis_local (PostgreSQL)
--- Run this entire file in pgAdmin Query Tool or psql
--- =================================================================
 
 
--- -----------------------------------------------------------------
 -- STEP 1: Create Tables
--- -----------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS users (
     id    SERIAL PRIMARY KEY,
@@ -20,9 +16,8 @@ ALTER TABLE details ADD COLUMN IF NOT EXISTS source   VARCHAR(50) DEFAULT 'stand
 ALTER TABLE details ADD COLUMN IF NOT EXISTS owner_id INTEGER REFERENCES users(id);
 
 
--- -----------------------------------------------------------------
+
 -- STEP 2: Seed Users
--- -----------------------------------------------------------------
 
 INSERT INTO users (id, email, role) VALUES
 (1, 'admin@piaxis.com',     'admin'),
@@ -30,19 +25,15 @@ INSERT INTO users (id, email, role) VALUES
 ON CONFLICT (id) DO NOTHING;
 
 
--- -----------------------------------------------------------------
 -- STEP 3: Update Details Source Values
--- -----------------------------------------------------------------
 
 UPDATE details SET source = 'standard'                   WHERE id = 1;
 UPDATE details SET source = 'standard'                   WHERE id = 2;
 UPDATE details SET source = 'user_project', owner_id = 2 WHERE id = 3;
 
 
--- -----------------------------------------------------------------
--- STEP 4: Create Non-Superuser Role for RLS Connection
+-- STEP 4: Create Non-Superuser Role for RLS Connection - for Assignment 2
 -- (Superusers bypass RLS — a separate role is required)
--- -----------------------------------------------------------------
 
 DO $$
 BEGIN
@@ -59,30 +50,25 @@ GRANT SELECT   ON users                    TO piaxis_user;
 GRANT SELECT   ON detail_usage_rules       TO piaxis_user;
 
 
--- -----------------------------------------------------------------
 -- STEP 5: Enable and Force Row Level Security
 -- FORCE ensures RLS applies even to table owners / superusers
--- -----------------------------------------------------------------
 
 ALTER TABLE details ENABLE ROW LEVEL SECURITY;
 ALTER TABLE details FORCE  ROW LEVEL SECURITY;
 
 
--- -----------------------------------------------------------------
 -- STEP 6: Drop Existing Policies (safe re-run)
--- -----------------------------------------------------------------
 
 DROP POLICY IF EXISTS admin_all_access             ON details;
 DROP POLICY IF EXISTS architect_standard_access    ON details;
 DROP POLICY IF EXISTS architect_own_project_access ON details;
 
 
--- -----------------------------------------------------------------
 -- STEP 7: Create RLS Policies
--- -----------------------------------------------------------------
 
 -- Policy 1: Admin sees ALL rows regardless of source
 -- Condition: session variable app.user_role must equal 'admin'
+
 CREATE POLICY admin_all_access
     ON details
     FOR SELECT
@@ -93,6 +79,7 @@ CREATE POLICY admin_all_access
 
 -- Policy 2: Architect sees details where source = 'standard'
 -- Condition: session role is 'architect' AND source is 'standard'
+
 CREATE POLICY architect_standard_access
     ON details
     FOR SELECT
@@ -105,6 +92,7 @@ CREATE POLICY architect_standard_access
 -- Policy 3: Architect sees their OWN user_project details
 -- Condition: session role is 'architect' AND source is 'user_project'
 --            AND owner_id matches the session user id
+
 CREATE POLICY architect_own_project_access
     ON details
     FOR SELECT
@@ -115,9 +103,7 @@ CREATE POLICY architect_own_project_access
     );
 
 
--- -----------------------------------------------------------------
 -- STEP 8: Verify Everything
--- -----------------------------------------------------------------
 
 -- Check RLS is enabled and forced
 SELECT
@@ -130,6 +116,7 @@ WHERE relname = 'details';
 
 
 -- Check all 3 policies exist
+
 SELECT policyname, cmd, qual
 FROM pg_policies
 WHERE tablename = 'details';
@@ -138,16 +125,9 @@ WHERE tablename = 'details';
 
 -- Check details data is correct
 SELECT id, title, source, owner_id FROM details;
--- Expected:
--- 1 | External Wall – Slab Junction... | standard     | null
--- 2 | Window Sill Detail with Drip     | standard     | null
--- 3 | Internal Wall – Floor Junction   | user_project | 2
 
-
--- -----------------------------------------------------------------
 -- STEP 9: Manual RLS Test in pgAdmin
 -- Simulate different users to verify policies work
--- -----------------------------------------------------------------
 
 -- Test 1: Admin should see all 3 rows
 SET app.user_role = 'admin';
@@ -167,25 +147,3 @@ SELECT id, title, source FROM details;
 SET app.user_role = 'architect';
 SET app.user_id   = '99';
 SELECT id, title, source FROM details;
--- Expected: 2 rows (standard only)
-
-
--- =================================================================
--- POLICY SUMMARY
--- =================================================================
---
--- | Policy                       | Role      | Condition                          |
--- |------------------------------|-----------|------------------------------------|
--- | admin_all_access             | admin     | No restrictions — sees all rows    |
--- | architect_standard_access    | architect | source = 'standard'                |
--- | architect_own_project_access | architect | source = 'user_project'            |
--- |                              |           | AND owner_id matches session user  |
---
--- Access Matrix:
--- | Detail | Source       | Admin | Architect(User 2) | Architect(User 99) |
--- |--------|-------------|-------|-------------------|--------------------|
--- | 1      | standard     |  YES  |        YES        |        YES         |
--- | 2      | standard     |  YES  |        YES        |        YES         |
--- | 3      | user_project |  YES  |   YES (owner)     |    NO (not owner)  |
---
--- =================================================================
