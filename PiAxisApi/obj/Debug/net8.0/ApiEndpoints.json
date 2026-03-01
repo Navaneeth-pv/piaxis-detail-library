@@ -1,0 +1,65 @@
+[
+  {
+    "ContainingType": "PiAxisApi.Controllers.DetailsController",
+    "Method": "GetAll",
+    "RelativePath": "Details",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "PiAxisApi.Controllers.DetailsController",
+    "Method": "Search",
+    "RelativePath": "Details/search",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "q",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "PiAxisApi.Controllers.SecureDetailsController",
+    "Method": "GetSecureDetails",
+    "RelativePath": "secure/details",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "User-Role",
+        "Type": "System.String",
+        "IsRequired": false
+      },
+      {
+        "Name": "User-Id",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "PiAxisApi.Controllers.SuggestController",
+    "Method": "SuggestDetail",
+    "RelativePath": "suggest-detail",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "request",
+        "Type": "PiAxisApi.Models.SuggestRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]

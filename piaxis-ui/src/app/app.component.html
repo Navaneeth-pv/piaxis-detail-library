@@ -1,0 +1,122 @@
+<div class="container">
+  <h1>PiAxis Detail Library</h1>
+
+  <div class="card">
+    <h2>Search Details</h2>
+    <div class="search-row">
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search by title, tags or description..."
+        class="input-text" (keyup.enter)="onSearch()" />
+      <button class="btn btn-primary" (click)="onSearch()">Search</button>
+      <button class="btn btn-secondary" (click)="clearSearch()">Clear</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>All Details</h2>
+
+    <p *ngIf="isLoading" class="status-msg">Loading...</p>
+    <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+
+    <table *ngIf="!isLoading && !errorMessage">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Tags</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let detail of details">
+          <td>{{ detail.id }}</td>
+          <td>{{ detail.title }}</td>
+          <td>{{ detail.category }}</td>
+          <td>
+            <span *ngFor="let tag of detail.tags.split(',')" class="tag">
+              {{ tag.trim() }}
+            </span>
+          </td>
+          <td>{{ detail.description }}</td>
+        </tr>
+        <tr *ngIf="details.length === 0">
+          <td colspan="5" class="no-results">No details found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Suggest a Detail</h2>
+    <p class="subtitle">Select drawing context to get an AI-powered suggestion</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Host Element</label>
+        <select [(ngModel)]="selectedHost" class="input-select">
+          <option value="">-- Select --</option>
+          <option *ngFor="let h of hostElements" [value]="h">{{ h }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Adjacent Element</label>
+        <select [(ngModel)]="selectedAdjacent" class="input-select">
+          <option value="">-- Select --</option>
+          <option *ngFor="let a of adjacentElements" [value]="a">{{ a }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Exposure</label>
+        <select [(ngModel)]="selectedExposure" class="input-select">
+          <option value="">-- Select --</option>
+          <option *ngFor="let e of exposureOptions" [value]="e">{{ e }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Validation error -->
+    <p *ngIf="suggestError" class="error-msg">{{ suggestError }}</p>
+
+    <button class="btn btn-primary" (click)="onSuggest()" [disabled]="isSuggesting">
+      {{ isSuggesting ? 'Fetching Suggestion...' : 'Get Suggestion' }}
+    </button>
+
+    <!-- Suggestion Result -->
+    <div *ngIf="suggestion" class="result-box">
+      <h3>Suggestion Result</h3>
+
+      <!-- No match found -->
+      <div *ngIf="!suggestion.detail" class="no-match">
+        <p>{{ suggestion.explanation }}</p>
+      </div>
+
+      <!-- Match found -->
+      <div *ngIf="suggestion.detail">
+        <div class="result-detail">
+          <div class="result-row">
+            <span class="result-label">Title</span>
+            <span>{{ suggestion.detail.title }}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Category</span>
+            <span>{{ suggestion.detail.category }}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Tags</span>
+            <span>{{ suggestion.detail.tags }}</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Description</span>
+            <span>{{ suggestion.detail.description }}</span>
+          </div>
+        </div>
+        <div class="explanation-box">
+          <strong>Why this detail?</strong>
+          <p>{{ suggestion.explanation }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

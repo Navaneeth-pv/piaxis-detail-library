@@ -1,0 +1,125 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "PiAxisApi",
+    "version": "1.0"
+  },
+  "paths": {
+    "/Details": {
+      "get": {
+        "tags": [
+          "Details"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/Details/search": {
+      "get": {
+        "tags": [
+          "Details"
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/secure/details": {
+      "get": {
+        "tags": [
+          "SecureDetails"
+        ],
+        "parameters": [
+          {
+            "name": "User-Role",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "architect"
+            }
+          },
+          {
+            "name": "User-Id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "default": "2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/suggest-detail": {
+      "post": {
+        "tags": [
+          "Suggest"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SuggestRequest": {
+        "type": "object",
+        "properties": {
+          "hostElement": {
+            "type": "string",
+            "nullable": true
+          },
+          "adjacentElement": {
+            "type": "string",
+            "nullable": true
+          },
+          "exposure": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
